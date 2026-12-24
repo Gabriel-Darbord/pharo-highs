@@ -1,0 +1,59 @@
+name: Optional CI
+
+# The jobs no merge waits for: Pharo 15, the development version, which can
+# break from upstream, and the tests on macOS and Windows, whose runners are
+# not always given. They run on the same changes as CI and show on the pull
+# request, but no gate reads them.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.pharo == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        smalltalk: [ Pharo64-15 ]
+    name: ${{ matrix.smalltalk }}
+    uses: ./.github/workflows/test.yml
+    with:
+      smalltalk: ${{ matrix.smalltalk }}
+      optional: true
+
+  # Loads the project, downloads the library for this system, and runs the tests
+  # that need no other program.
+  system:
+    needs: changes
+    if: needs.changes.outputs.pharo == 'true'
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-latest, windows-latest ]
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      HIGHS_DOWNLOAD: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hpi-swa/setup-smalltalkCI@bd371622e26479466c994aa017a562df71b26957 # 1.6.4
+        with:
+          smalltalk-image: Pharo64-14
+      - name: Run the tests
+        run: smalltalkci -s Pharo64-14
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        timeout-minutes: 20
