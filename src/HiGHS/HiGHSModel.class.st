@@ -53,6 +53,13 @@ Class {
 	#tag : 'Model'
 }
 
+{ #category : 'instance creation' }
+HiGHSModel class >> fromFile: aFile [
+	"A model that is written in a file whose name ends with .mps or .lp. This process waits, and the others go on."
+
+	^ (HiGHSReadingJob on: self new file: aFile) result
+]
+
 { #category : 'private' }
 HiGHSModel >> addConstraintOf: aTerms from: aNumber to: anotherNumber named: aString [
 
@@ -123,6 +130,14 @@ HiGHSModel >> addVariables: anInteger kind: aKind from: lower to: upper [
 		  as: Array
 ]
 
+{ #category : 'private' }
+HiGHSModel >> beBusyWith: aJob [
+	"I belong to the job until it is finished."
+
+	self checkIdle.
+	run := aJob
+]
+
 { #category : 'variables - many' }
 HiGHSModel >> binaries: anInteger [
 	"An array of new variables that say yes or no."
@@ -191,7 +206,7 @@ HiGHSModel >> checkLower: aNumber upper: anotherNumber [
 HiGHSModel >> checkSolvable [
 	"HiGHS would refuse it too, and say it in its log only."
 
-	(self isQuadratic and: [ variables anySatisfy: [ :each | each kind isContinuous not ] ]) ifTrue: [
+	(self isQuadratic and: [ self hasOnlyContinuousVariables not ]) ifTrue: [
 			HiGHSModelError signal:
 				'HiGHS cannot solve a goal with products of variables together with whole-number or semicontinuous variables. Make the goal linear, or all variables continuous.' ]
 ]
@@ -200,6 +215,15 @@ HiGHSModel >> checkSolvable [
 HiGHSModel >> checkVariable: aVariable [
 
 	(aVariable isIn: self) ifFalse: [ HiGHSModelError signal: ('The variable {1} is not in this model' format: { aVariable name }) ]
+]
+
+{ #category : 'solving' }
+HiGHSModel >> conflict [
+	"Look for a small set of rules that contradict each other, and answer a HiGHSDiagnosis. It is for a model that #solve found impossible, and can take much longer than #solve. This process waits, and the others go on."
+
+	| job |
+	job := HiGHSConflictJob on: self.
+	^ [ job result ] ifCurtailed: [ job stop ]
 ]
 
 { #category : 'accessing' }
@@ -250,7 +274,7 @@ HiGHSModel >> engineFor: aJob [
 		do: [ :error |
 				self release.
 				error pass ].
-	run := aJob.
+	self beBusyWith: aJob.
 	^ engine
 ]
 
@@ -264,6 +288,12 @@ HiGHSModel >> goal [
 	variables do: [ :each | each cost = 0 ifFalse: [ terms addVariable: each times: each cost ] ].
 	terms addConstant: offset.
 	^ terms
+]
+
+{ #category : 'testing' }
+HiGHSModel >> hasOnlyContinuousVariables [
+
+	^ variables allSatisfy: [ :each | each kind isContinuous ]
 ]
 
 { #category : 'initialization' }
@@ -523,6 +553,16 @@ HiGHSModel >> setGoal: anExpression sense: anInteger [
 		thenTell: [ :theEngine | theEngine changeGoal ]
 ]
 
+{ #category : 'private' }
+HiGHSModel >> setVariables: anArray constraints: anotherArray sense: anInteger offset: aNumber products: aTerms [
+
+	variables := anArray asOrderedCollection.
+	constraints := anotherArray asOrderedCollection.
+	sense := anInteger.
+	offset := aNumber.
+	products := aTerms
+]
+
 { #category : 'solving' }
 HiGHSModel >> solve [
 	"Look for the best solution and answer a HiGHSResult. This process waits, and the others go on."
@@ -643,4 +683,11 @@ HiGHSModel >> variables: anInteger from: lower to: upper [
 		  kind: HiGHSVariableKind continuous
 		  from: lower
 		  to: upper
+]
+
+{ #category : 'files' }
+HiGHSModel >> writeTo: aFile [
+	"Write me to a file whose name ends with .mps or .lp, over what it holds. Names that the format does not allow are changed in the file. This process waits, and the others go on."
+
+	^ (HiGHSWritingJob on: self file: aFile) result
 ]

@@ -243,7 +243,7 @@ HiGHSJob >> start [
 	"Begin, and answer at once."
 
 	state = #new ifFalse: [ HiGHSModelBusyError signal: 'This run was already started. Make a new one.' ].
-	engine := model engineFor: self.
+	engine := self takeEngine.
 	state := #waiting.
 	HiGHSWorkerPool current add: self
 ]
@@ -269,6 +269,13 @@ HiGHSJob >> stop [
 			self beStoppedBeforeWork.
 			^ self finish ].
 	self requestStop
+]
+
+{ #category : 'private - working' }
+HiGHSJob >> takeEngine [
+	"Answer the copy of the model that HiGHS works on, and make the model busy."
+
+	^ model engineFor: self
 ]
 
 { #category : 'working' }

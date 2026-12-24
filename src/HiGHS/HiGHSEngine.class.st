@@ -201,6 +201,12 @@ HiGHSEngine >> check: aStatus doing: aString [
 ]
 
 { #category : 'private' }
+HiGHSEngine >> costOf: aVariable [
+
+	^ aVariable cost
+]
+
+{ #category : 'private' }
 HiGHSEngine >> floats: aCollection collect: aBlock [
 
 	| buffer |
@@ -230,6 +236,12 @@ HiGHSEngine >> kindsOf: variables [
 	buffer := HiGHSIntegerBuffer new: variables size.
 	variables withIndexDo: [ :each :index | buffer at: index put: each kind code ].
 	^ buffer bytes
+]
+
+{ #category : 'private' }
+HiGHSEngine >> lowerOf: aVariable [
+
+	^ aVariable lower
 ]
 
 { #category : 'private' }
@@ -287,8 +299,8 @@ HiGHSEngine >> passModel [
 				 nz: values size
 				 sense: model sense
 				 offset: model offset asFloat
-				 cost: (self floats: variables collect: [ :each | each cost ])
-				 colLower: (self floats: variables collect: [ :each | each lower ])
+				 cost: (self floats: variables collect: [ :each | self costOf: each ])
+				 colLower: (self floats: variables collect: [ :each | self lowerOf: each ])
 				 colUpper: (self floats: variables collect: [ :each | each upper ])
 				 rowLower: (self floats: constraints collect: [ :each | each lower ])
 				 rowUpper: (self floats: constraints collect: [ :each | each upper ])
@@ -300,6 +312,16 @@ HiGHSEngine >> passModel [
 	columnCount := variables size.
 	rowCount := constraints size.
 	goalIsOld := model isQuadratic
+]
+
+{ #category : 'files' }
+HiGHSEngine >> passNamesFor: aFormat [
+	"HiGHS needs names only for a file."
+
+	(aFormat namesFrom: (model variables collect: [ :each | each name ])) withIndexDo: [ :each :index |
+		functions passColName: self address col: index - 1 name: (self class cString: each) ].
+	(aFormat namesFrom: (model constraints collect: [ :each | each name ])) withIndexDo: [ :each :index |
+		functions passRowName: self address row: index - 1 name: (self class cString: each) ]
 ]
 
 { #category : 'private' }
@@ -371,6 +393,19 @@ HiGHSEngine >> rangeOfOption: name type: anInteger [
 					  (HiGHSFormulaWriter stringOf: smallest first).
 					  (HiGHSFormulaWriter stringOf: largest first) } ].
 	^ 'It takes a text that the documentation of HiGHS names.'
+]
+
+{ #category : 'files' }
+HiGHSEngine >> readModelFromFileOf: anInteger [
+	"HiGHS read a file with so many bytes. Fill the empty model with what it holds now."
+
+	(HiGHSModelReader on: self address model: model)
+		read;
+		readNamesWithin: anInteger.
+	columnCount := functions numCols: self address.
+	rowCount := functions numRows: self address.
+	goalIsOld := false.
+	self weigh
 ]
 
 { #category : 'freeing' }

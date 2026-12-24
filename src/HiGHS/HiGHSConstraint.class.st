@@ -108,6 +108,12 @@ HiGHSConstraint >> index: anInteger [
 	index := anInteger
 ]
 
+{ #category : 'testing' }
+HiGHSConstraint >> isHiGHSConstraint [
+
+	^ true
+]
+
 { #category : 'private' }
 HiGHSConstraint >> isIn: aModel [
 
@@ -160,18 +166,16 @@ HiGHSConstraint >> name: aString [
 { #category : 'printing' }
 HiGHSConstraint >> printFormulaOn: aStream [
 
-	| writer |
-	writer := HiGHSFormulaWriter on: aStream.
-	(lower isInfinite and: [ upper isInfinite ])
-		ifTrue: [
-				self variablesDo: [ :variable :coefficient | writer add: coefficient of: variable name ].
-				writer end.
-				aStream << ' is free' ]
-		ifFalse: [
-			writer
-				write: [ self variablesDo: [ :variable :coefficient | writer add: coefficient of: variable name ] ]
-				from: lower
-				to: upper ]
+	self printFormulaOn: aStream from: lower to: upper
+]
+
+{ #category : 'printing' }
+HiGHSConstraint >> printFormulaOn: aStream from: aNumber to: anotherNumber [
+
+	(HiGHSFormulaWriter on: aStream)
+		write: [ :writer | self variablesDo: [ :variable :coefficient | writer add: coefficient of: variable name ] ]
+		from: aNumber
+		to: anotherNumber
 ]
 
 { #category : 'printing' }
@@ -179,6 +183,13 @@ HiGHSConstraint >> printOn: aStream [
 
 	aStream << self name << ': '.
 	self printFormulaOn: aStream
+]
+
+{ #category : 'accessing' }
+HiGHSConstraint >> relaxedLower [
+	"A constraint is the same while variables may take broken numbers."
+
+	^ lower
 ]
 
 { #category : 'private' }

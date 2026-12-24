@@ -111,6 +111,12 @@ HiGHSVariable >> isBinary [
 	^ kind isWhole and: [ lower = 0 and: [ upper = 1 ] ]
 ]
 
+{ #category : 'testing' }
+HiGHSVariable >> isHiGHSConstraint [
+
+	^ false
+]
+
 { #category : 'private' }
 HiGHSVariable >> isIn: aModel [
 
@@ -171,19 +177,30 @@ HiGHSVariable >> name: aString [
 HiGHSVariable >> printDomainOn: aStream [
 	"Which values I can take: 0 <= chairs <= 12, whole."
 
-	| writer |
-	writer := HiGHSFormulaWriter on: aStream.
-	(lower isInfinite and: [ upper isInfinite ])
-		ifTrue: [ aStream << self name << ' is free' ]
-		ifFalse: [ writer write: [ writer add: 1 of: self name ] from: lower to: upper ].
+	self printFormulaOn: aStream from: lower to: upper.
 	kind isSemi ifTrue: [ aStream << ', or 0' ].
 	kind isWhole ifTrue: [ aStream << ', whole' ]
+]
+
+{ #category : 'printing' }
+HiGHSVariable >> printFormulaOn: aStream from: aNumber to: anotherNumber [
+
+	(HiGHSFormulaWriter on: aStream) write: [ :writer | writer add: 1 of: self name ] from: aNumber to: anotherNumber
 ]
 
 { #category : 'printing' }
 HiGHSVariable >> printOn: aStream [
 
 	aStream nextPutAll: self name
+]
+
+{ #category : 'accessing' }
+HiGHSVariable >> relaxedLower [
+	"The smallest value that I can take when I need not jump from zero to my lower bound."
+
+	^ kind isSemi
+		  ifTrue: [ lower min: 0 ]
+		  ifFalse: [ lower ]
 ]
 
 { #category : 'private' }

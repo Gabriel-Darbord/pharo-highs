@@ -44,7 +44,8 @@ HiGHSWorker >> call: aName file: aFileName with: anAddress [
 	"The bytes of the name are pinned, so the garbage collector does not move them while the thread reads them."
 
 	| bytes |
-	bytes := (HiGHSEngine cString: aFileName) pinInMemory.
+	bytes := HiGHSEngine cString: aFileName.
+	bytes pinInMemory.
 	^ self
 		  call: aName
 		  with: {
@@ -80,6 +81,22 @@ HiGHSWorker >> callbackRunningStrategy [
 HiGHSWorker >> calloutAPIClass [
 
 	^ HiGHSFunctions uniqueInstance calloutAPIClass
+]
+
+{ #category : 'working' }
+HiGHSWorker >> findConflictOf: anAddress into: buffers [
+	"The buffers take how many variables and constraints there are, their positions, and their sides. The garbage collector must not move them meanwhile."
+
+	| addresses |
+	addresses := buffers collect: [ :each |
+			             each bytes pinInMemory.
+			             each bytes tfPointerAddress ].
+	^ self
+		  call: 'Highs_getIis'
+		  with: { anAddress } , addresses , {
+				  ExternalAddress null.
+				  ExternalAddress null }
+		  types: (Array new: 9 withAll: TFBasicType pointer)
 ]
 
 { #category : 'printing' }

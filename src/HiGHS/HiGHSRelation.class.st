@@ -58,10 +58,9 @@ HiGHSRelation >> not [
 { #category : 'printing' }
 HiGHSRelation >> printOn: aStream [
 
-	| terms writer |
+	| terms |
 	terms := expression terms.
-	writer := HiGHSFormulaWriter on: aStream.
-	writer write: [ writer write: terms ] from: lower - terms constant to: upper - terms constant
+	(HiGHSFormulaWriter on: aStream) write: [ :writer | writer write: terms ] from: lower - terms constant to: upper - terms constant
 ]
 
 { #category : 'initialization' }

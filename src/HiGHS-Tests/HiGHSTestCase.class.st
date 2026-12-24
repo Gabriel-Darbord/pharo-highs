@@ -48,6 +48,24 @@ HiGHSTestCase >> defaultTimeLimit [
 	^ 5 minutes
 ]
 
+{ #category : 'helpers' }
+HiGHSTestCase >> makeHard: aModel [
+	"A split of a market: numbers that nearly fit, and thousands of ways to choose them. HiGHS needs hours for it, but finds solutions at once. Answer the sums that miss the half."
+
+	| random yes misses |
+	random := Random seed: 42.
+	yes := aModel binaries: 50.
+	misses := (1 to: 6) collect: [ :each |
+			          | numbers more less |
+			          numbers := yes collect: [ :any | random nextInteger: 100 ].
+			          more := aModel variable: 'more' , each printString from: 0.
+			          less := aModel variable: 'less' , each printString from: 0.
+			          aModel subjectTo: ((HiGHSExpression sumOf: yes times: numbers) + more - less equals: numbers sum // 2).
+			          more + less ].
+	aModel minimize: (HiGHSExpression sum: misses).
+	^ misses
+]
+
 { #category : 'running' }
 HiGHSTestCase >> setUp [
 

@@ -130,9 +130,29 @@ HiGHSFunctions >> floatRange: highs name: name min: min max: max [
 ]
 
 { #category : 'model' }
+HiGHSFunctions >> getCols: highs to: last count: count cost: cost lower: lower upper: upper nz: numNz [
+	"Without the matrix."
+
+	^ self ffiCall: #( int Highs_getColsByRange #( void * highs , #( int ) 0 , int last , void * count , void * cost , void * lower , void * upper , void * numNz , nil , nil , nil ) )
+]
+
+{ #category : 'model' }
+HiGHSFunctions >> getGoal: highs cols: numCol rows: numRow nz: numNz productCount: productCount sense: sense offset: offset starts: starts indexes: indexes values: values kinds: kinds [
+	"The parts of a model that no other function gives. HiGHS fills the starts without the last one."
+
+	^ self ffiCall: #( int Highs_getModel #( void * highs , #( int ) 1 , #( int ) 1 , void * numCol , void * numRow , void * numNz , void * productCount , void * sense , void * offset , nil , nil , nil , nil , nil , nil , nil , nil , void * starts , void * indexes , void * values , void * kinds ) )
+]
+
+{ #category : 'model' }
 HiGHSFunctions >> getRowBounds: highs from: first to: last count: count lower: lower upper: upper nz: numNz [
 
 	^ self ffiCall: #( int Highs_getRowsByRange #( void * highs , int first , int last , void * count , void * lower , void * upper , void * numNz , nil , nil , nil ) )
+]
+
+{ #category : 'model' }
+HiGHSFunctions >> getRows: highs to: last count: count lower: lower upper: upper nz: numNz starts: starts indexes: indexes values: values [
+
+	^ self ffiCall: #( int Highs_getRowsByRange #( void * highs , #( int ) 0 , int last , void * count , void * lower , void * upper , void * numNz , void * starts , void * indexes , void * values ) )
 ]
 
 { #category : 'answer' }

@@ -90,15 +90,16 @@ HiGHSFormulaWriter >> write: aTerms [
 
 { #category : 'writing' }
 HiGHSFormulaWriter >> write: aBlock from: lower to: upper [
-	"Write what the block writes, and between which numbers it stays."
+	"Write what the block writes with me, and between which numbers it stays."
 
 	lower = upper ifTrue: [
-			aBlock value.
-			self end.
+			self writeSum: aBlock.
 			^ stream << ' = ' << (self class stringOf: upper) ].
+	(lower isInfinite and: [ upper isInfinite ]) ifTrue: [
+			self writeSum: aBlock.
+			^ stream << ' is free' ].
 	(lower isInfinite or: [ upper isInfinite ]) ifFalse: [ stream << (self class stringOf: lower) << ' <= ' ].
-	aBlock value.
-	self end.
+	self writeSum: aBlock.
 	upper isInfinite ifFalse: [ ^ stream << ' <= ' << (self class stringOf: upper) ].
 	stream << ' >= ' << (self class stringOf: lower)
 ]
@@ -113,4 +114,11 @@ HiGHSFormulaWriter >> writeSignOf: aNumber [
 						 ifTrue: [ ' - ' ]
 						 ifFalse: [ ' + ' ]) ].
 	isFirst := false
+]
+
+{ #category : 'writing' }
+HiGHSFormulaWriter >> writeSum: aBlock [
+
+	aBlock value: self.
+	self end
 ]

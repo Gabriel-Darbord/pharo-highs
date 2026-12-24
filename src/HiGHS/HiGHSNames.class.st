@@ -49,6 +49,13 @@ HiGHSNames >> initialize [
 	objects := Dictionary new
 ]
 
+{ #category : 'testing' }
+HiGHSNames >> isFree: aString [
+	"Whether something can take this name."
+
+	^ aString isNotEmpty and: [ (objects includesKey: aString) not ]
+]
+
 { #category : 'adding' }
 HiGHSNames >> newNameFor: anObject [
 
