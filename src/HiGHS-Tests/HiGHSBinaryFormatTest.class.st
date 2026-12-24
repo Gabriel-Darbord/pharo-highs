@@ -66,8 +66,9 @@ HiGHSBinaryFormatTest >> testNoLibrary [
 
 { #category : 'tests' }
 HiGHSBinaryFormatTest >> testThisTarget [
-	"The library that this image uses was built for this VM."
+	"The library that this image uses was built for this VM. This test can be the first one, which downloads the library."
 
+	self timeLimit: 5 minutes.
 	HiGHSTestCase ensureLibrary.
 	self assert: ((HiGHSBinaryFormat readFile: HiGHSLibrary load file) targets includes: HiGHSBinaryFormat thisTarget)
 ]
