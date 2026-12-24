@@ -68,6 +68,7 @@ HiGHSBinaryFormatTest >> testNoLibrary [
 HiGHSBinaryFormatTest >> testThisTarget [
 	"The library that this image uses was built for this VM."
 
+	HiGHSTestCase ensureLibrary.
 	self assert: ((HiGHSBinaryFormat readFile: HiGHSLibrary load file) targets includes: HiGHSBinaryFormat thisTarget)
 ]
 

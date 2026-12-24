@@ -9,7 +9,7 @@ Example:
 	model maximize: x.
 	run := model newRun.
 	run
-		onImprovement: [ :solution | solution goal traceCr ];
+		onImprovement: [ :solution | Transcript crShow: solution goal ];
 		start.
 	(Delay forMilliseconds: 100) wait.
 	run stop.

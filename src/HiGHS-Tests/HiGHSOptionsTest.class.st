@@ -58,6 +58,20 @@ HiGHSOptionsTest >> testUnknownOption [
 ]
 
 { #category : 'tests' }
+HiGHSOptionsTest >> testWithoutLog [
+
+	| x |
+	x := model variable: 'x' from: -1 to: 1.
+	model maximize: x.
+	self denyEmpty: model solve log.
+	model options withoutLog.
+	self assertEmpty: model solve log.
+	self assert: model solve goal equals: 1.
+	model minimize: x * x * -1.
+	self should: [ model solve ] raise: HiGHSSolveError saying: 'withoutLog'
+]
+
+{ #category : 'tests' }
 HiGHSOptionsTest >> testWrongValues [
 
 	model options threads: -3.

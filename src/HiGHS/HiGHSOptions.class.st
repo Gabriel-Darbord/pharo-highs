@@ -116,3 +116,10 @@ HiGHSOptions >> timeLimit: aDurationOrSeconds [
 			 ifTrue: [ aDurationOrSeconds ]
 			 ifFalse: [ aDurationOrSeconds asNanoSeconds / 1000000000 ])
 ]
+
+{ #category : 'usual options' }
+HiGHSOptions >> withoutLog [
+	"HiGHS writes nothing: results have an empty log, and an error cannot say why. HiGHS hands over its log in about twenty calls for a small model, and the virtual machine of Pharo loses 80 bytes in each of them. So this is for an image that solves hundreds of thousands of models."
+
+	self at: 'output_flag' put: false
+]

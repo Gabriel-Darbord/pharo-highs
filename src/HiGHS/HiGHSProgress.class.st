@@ -8,7 +8,7 @@ Example:
 	x := model integer: 'x' from: 0 to: 10.
 	model maximize: x.
 	model newRun
-		onProgress: [ :progress | progress gap traceCr ];
+		onProgress: [ :progress | Transcript crShow: progress gap ];
 		start;
 		result
 

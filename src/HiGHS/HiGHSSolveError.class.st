@@ -34,6 +34,7 @@ HiGHSSolveError class >> reasonIn: aLog [
 
 	| lines errors |
 	lines := aLog lines reject: [ :each | each trimBoth isEmpty ].
+	lines ifEmpty: [ ^ 'nothing. Its log says why when the options are not withoutLog' ].
 	errors := lines select: [ :each | each beginsWith: 'ERROR:' ] thenCollect: [ :each | (each allButFirst: 6) trimBoth ].
 	^ ' ' join: (errors ifEmpty: [ lines last: (lines size min: 5) ])
 ]
