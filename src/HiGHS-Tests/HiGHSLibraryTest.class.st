@@ -60,11 +60,14 @@ HiGHSLibraryTest >> testAnotherVersionIsRefused [
 
 { #category : 'tests' }
 HiGHSLibraryTest >> testBrokenLibrary [
-	"The headers are right, also those of Windows, which begin later. Nothing follows them."
+	"The header is right, and nothing follows it. Windows names the processor in a second header, some hundred bytes later. Linux ends the process when it loads a file cut that late, and refuses a shorter one."
 
-	| headers |
-	headers := HiGHSLibrary load file binaryReadStreamDo: [ :stream | stream next: 1024 ].
-	HiGHSTestLibrary path: (self fileNamed: HiGHSLibrary fileNames first containing: headers).
+	| size header |
+	size := OSPlatform current isWindows
+		        ifTrue: [ 1024 ]
+		        ifFalse: [ 64 ].
+	header := HiGHSLibrary load file binaryReadStreamDo: [ :stream | stream next: size ].
+	HiGHSTestLibrary path: (self fileNamed: HiGHSLibrary fileNames first containing: header).
 	self should: [ HiGHSTestLibrary load ] raise: HiGHSLibraryError saying: 'cannot be used: '
 ]
 
