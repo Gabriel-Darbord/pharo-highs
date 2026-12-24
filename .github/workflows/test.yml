@@ -1,0 +1,68 @@
+name: Test
+
+# The checks on one version of Pharo, for the workflows that call it: the
+# tests, the answers of other programs, a real save and restart of the image,
+# and the memory of the process.
+on:
+  workflow_call:
+    inputs:
+      smalltalk:
+        description: The image, as smalltalkCI names it.
+        type: string
+        required: true
+      optional:
+        description: Whether a failure leaves the run green.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: ${{ inputs.optional }}
+    env:
+      HIGHS_REFERENCES: ${{ github.workspace }}/references
+      # The first test that needs the library downloads it with HiGHSDownloader,
+      # which checks its SHA-256.
+      HIGHS_DOWNLOAD: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Write the answers of the highs command and of Python
+        run: |
+          python3 -I scripts/instances.py "$HIGHS_REFERENCES"
+          uv run --locked --script scripts/random_models.py "$HIGHS_REFERENCES"
+        timeout-minutes: 15
+      - uses: hpi-swa/setup-smalltalkCI@bd371622e26479466c994aa017a562df71b26957 # 1.6.4
+        with:
+          smalltalk-image: ${{ inputs.smalltalk }}
+      - name: Run the tests
+        run: smalltalkci -s ${{ inputs.smalltalk }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        timeout-minutes: 20
+      - name: Save the image during a run, start it again, and leave it during a run
+        run: scripts/check_restart.sh "$SMALLTALK_CI_VM" "$SMALLTALK_CI_IMAGE"
+        timeout-minutes: 5
+      - name: Make, solve and drop 10,000 models, half of them with an error
+        run: |
+          "$SMALLTALK_CI_VM" --headless "$SMALLTALK_CI_IMAGE" --no-default-preferences eval "HiGHSMemoryCheck run: 10000"
+          "$SMALLTALK_CI_VM" --headless "$SMALLTALK_CI_IMAGE" --no-default-preferences eval "HiGHSMemoryCheck runWithoutLog: 10000"
+        timeout-minutes: 10
+      - name: Write and solve a model with 100,000 variables, here and in Python
+        run: |
+          {
+            echo '```'
+            echo 'Pharo'
+            "$SMALLTALK_CI_VM" --headless "$SMALLTALK_CI_IMAGE" --no-default-preferences eval "HiGHSSpeedCheck run"
+            echo 'Python'
+            uv run --locked --script scripts/speed.py
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        timeout-minutes: 5
