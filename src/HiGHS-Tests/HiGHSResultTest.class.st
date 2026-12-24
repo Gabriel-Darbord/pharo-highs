@@ -67,6 +67,22 @@ HiGHSResultTest >> testInfeasibleOrUnbounded [
 ]
 
 { #category : 'tests' }
+HiGHSResultTest >> testLogOfARefusedModel [
+	"The message is short, and the error keeps all that HiGHS wrote."
+
+	| x error |
+	x := model variable: 'x' from: -1 to: 1.
+	model minimize: x * x * -1.
+	error := [
+		         model solve.
+		         nil ]
+		         on: HiGHSSolveError
+		         do: [ :signalled | signalled ].
+	self assert: (error messageText includesSubstring: 'convex').
+	self assert: (error log includesSubstring: 'ERROR')
+]
+
+{ #category : 'tests' }
 HiGHSResultTest >> testNonZeros [
 
 	| variables solution |

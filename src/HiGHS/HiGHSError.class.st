@@ -14,3 +14,12 @@ Class {
 	#package : 'HiGHS',
 	#tag : 'Errors'
 }
+
+{ #category : 'copying' }
+HiGHSError >> withoutContext [
+	"The same error, to be signalled again in another process. It holds nothing of the process that signalled me."
+
+	^ self class new
+		  messageText: messageText;
+		  yourself
+]

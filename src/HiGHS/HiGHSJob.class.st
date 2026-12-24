@@ -162,7 +162,7 @@ HiGHSJob >> keepErrorsOf: aBlock [
 	[
 		aBlock
 			on: HiGHSError
-			do: [ :signalled | self fail: (signalled class new messageText: signalled messageText) ] ]
+			do: [ :signalled | self fail: signalled withoutContext ] ]
 		on: Error
 		do: [ :signalled | self fail: (HiGHSSolveError cause: signalled) ]
 ]
