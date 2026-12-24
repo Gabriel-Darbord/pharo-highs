@@ -7,6 +7,31 @@ Class {
 }
 
 { #category : 'tests' }
+HiGHSExpressionTest >> testDivision [
+
+	| x |
+	x := HiGHSModel new variable: 'x'.
+	self assert: (x / 4) printString equals: '0.25 x'.
+	self assert: (x + 6 / 2) printString equals: '0.5 x + 3'.
+	self assert: (x / 4 asHiGHSExpression) printString equals: '0.25 x'.
+	self should: [ x / 0 ] raise: ZeroDivide
+]
+
+{ #category : 'tests' }
+HiGHSExpressionTest >> testDivisionByAVariableIsRefused [
+
+	| x y |
+	x := model variable: 'x'.
+	y := model variable: 'y'.
+	{
+		[ 5 / x ].
+		[ 2.5 / x ].
+		[ 1 / 2 / x ].
+		[ x / y ].
+		[ x + 1 / (y + 2) ] } do: [ :each | self should: each raise: HiGHSModelError saying: 'cannot be divided by' ]
+]
+
+{ #category : 'tests' }
 HiGHSExpressionTest >> testEachVariableIsOnceInTheTerms [
 
 	| x terms |

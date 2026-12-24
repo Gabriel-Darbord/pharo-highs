@@ -54,6 +54,12 @@ HiGHSConstant >> addTo: aTerms times: aNumber [
 ]
 
 { #category : 'private' }
+HiGHSConstant >> divideHiGHSExpression: anExpression [
+
+	^ HiGHSMultiple of: anExpression times: 1 / number
+]
+
+{ #category : 'private' }
 HiGHSConstant >> multiplyHiGHSExpression: anExpression [
 
 	^ number multiplyHiGHSExpression: anExpression

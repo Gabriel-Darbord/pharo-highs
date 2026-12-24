@@ -62,7 +62,7 @@ HiGHSExpression >> - aNumberOrExpression [
 { #category : 'arithmetic' }
 HiGHSExpression >> / aNumber [
 
-	^ HiGHSMultiple of: self times: 1 / aNumber
+	^ aNumber asHiGHSExpression divideHiGHSExpression: self
 ]
 
 { #category : 'comparing' }
@@ -122,6 +122,15 @@ HiGHSExpression >> between: aNumber and: anotherNumber [
 	"Answer a relation, for HiGHSModel>>subjectTo:."
 
 	^ HiGHSRelation on: self lower: aNumber upper: anotherNumber
+]
+
+{ #category : 'private' }
+HiGHSExpression >> divideHiGHSExpression: anExpression [
+	"Only a number can divide. With a variable below, it is no formula that HiGHS knows."
+
+	HiGHSModelError signal: ('{1} cannot be divided by {2}: HiGHS has no quotients of variables' format: {
+				 anExpression.
+				 self })
 ]
 
 { #category : 'comparing' }
