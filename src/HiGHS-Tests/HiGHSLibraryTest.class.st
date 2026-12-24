@@ -1,6 +1,6 @@
 Class {
 	#name : 'HiGHSLibraryTest',
-	#superclass : 'TestCase',
+	#superclass : 'HiGHSTestCase',
 	#instVars : [
 		'directory'
 	],
@@ -25,16 +25,6 @@ HiGHSLibraryTest >> setUp [
 	super setUp.
 	directory := FileReference newTempFilePrefix: 'highs' suffix: 'test'.
 	directory ensureCreateDirectory
-]
-
-{ #category : 'helpers' }
-HiGHSLibraryTest >> should: aBlock raise: anErrorClass saying: aString [
-
-	self
-		should: aBlock
-		raise: anErrorClass
-		whoseDescriptionIncludes: aString
-		description: 'The error says what is wrong'
 ]
 
 { #category : 'running' }

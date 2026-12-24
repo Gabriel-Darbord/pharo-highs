@@ -1,0 +1,180 @@
+"
+I give jobs to workers. Only so many jobs run at the same time, so that HiGHS does not take the whole computer: two, when nothing else is said. The others wait for their turn, in the order in which they came.
+
+Example:
+
+	HiGHSWorkerPool maximum: 4.
+	HiGHSWorkerPool current size ""how many jobs run or wait""
+
+My workers belong to one process of the operating system. When the image is started again, the jobs that it was saved with are lost: they say so, and a new pool begins. Before the image quits, all jobs are stopped. Saving the image does not stop them.
+
+Instance variables:
+- guard: held while my lists change
+- waiting: the jobs that did not start, the oldest first
+- running: a dictionary from each job that runs to its worker
+- idle: the workers without a job
+- lost: the workers whose job was cut off, which may still use memory
+- count: how many workers I made
+
+Class-side variables:
+- current: the pool of this session of the image, or nil
+- maximum: how many jobs can run at the same time
+"
+Class {
+	#name : 'HiGHSWorkerPool',
+	#superclass : 'Object',
+	#instVars : [
+		'guard',
+		'waiting',
+		'running',
+		'idle',
+		'lost',
+		'count'
+	],
+	#classInstVars : [
+		'current',
+		'maximum'
+	],
+	#category : 'HiGHS-Native',
+	#package : 'HiGHS',
+	#tag : 'Native'
+}
+
+{ #category : 'accessing' }
+HiGHSWorkerPool class >> current [
+
+	^ current ifNil: [ current := self new ]
+]
+
+{ #category : 'class initialization' }
+HiGHSWorkerPool class >> initialize [
+
+	SessionManager default registerUserClassNamed: self name
+]
+
+{ #category : 'accessing' }
+HiGHSWorkerPool class >> maximum [
+
+	^ maximum ifNil: [ maximum := 2 ]
+]
+
+{ #category : 'accessing' }
+HiGHSWorkerPool class >> maximum: anInteger [
+	"How many models can be solved at the same time. Each takes a thread, or more when its options say so."
+
+	maximum := anInteger max: 1.
+	self current startNext
+]
+
+{ #category : 'system startup' }
+HiGHSWorkerPool class >> shutDown: isQuitting [
+	"A thread that works while the process ends could crash it. So stop all jobs before the image quits, and wait a little."
+
+	isQuitting ifTrue: [ current ifNotNil: [ :pool | pool stopAllWithin: 10 seconds ] ]
+]
+
+{ #category : 'system startup' }
+HiGHSWorkerPool class >> startUp: isResuming [
+	"The threads of another process are gone, and nobody must wait for them."
+
+	| old |
+	isResuming ifFalse: [ ^ self ].
+	old := current.
+	current := nil.
+	old ifNotNil: [ old jobs do: [ :each | each beLost ] ]
+]
+
+{ #category : 'jobs' }
+HiGHSWorkerPool >> add: aJob [
+
+	guard critical: [ waiting addLast: aJob ].
+	self startNext
+]
+
+{ #category : 'private' }
+HiGHSWorkerPool >> ended: aJob [
+	"A job that was cut off leaves its thread at work, so its worker takes no other one, and nothing of it is freed."
+
+	guard critical: [
+			| worker |
+			worker := running removeKey: aJob.
+			(aJob wasCutOff
+				 ifTrue: [ lost ]
+				 ifFalse: [ idle ]) addLast: worker ].
+	aJob finish.
+	self startNext
+]
+
+{ #category : 'initialization' }
+HiGHSWorkerPool >> initialize [
+
+	super initialize.
+	guard := Mutex new.
+	waiting := OrderedCollection new.
+	running := IdentityDictionary new.
+	idle := OrderedCollection new.
+	lost := OrderedCollection new.
+	count := 0
+]
+
+{ #category : 'testing' }
+HiGHSWorkerPool >> isIdle [
+	"Whether no job runs or waits."
+
+	^ self size = 0
+]
+
+{ #category : 'accessing' }
+HiGHSWorkerPool >> jobs [
+	"Those that run and those that wait."
+
+	^ guard critical: [ running keys asArray , waiting asArray ]
+]
+
+{ #category : 'private' }
+HiGHSWorkerPool >> newWorker [
+
+	count := count + 1.
+	^ HiGHSWorker named: 'HiGHS ' , count printString
+]
+
+{ #category : 'jobs' }
+HiGHSWorkerPool >> remove: aJob [
+	"Answer whether the job was still waiting. Then it never runs."
+
+	^ guard critical: [ (waiting remove: aJob ifAbsent: [ nil ]) isNotNil ]
+]
+
+{ #category : 'accessing' }
+HiGHSWorkerPool >> size [
+
+	^ guard critical: [ running size + waiting size ]
+]
+
+{ #category : 'private' }
+HiGHSWorkerPool >> start: aJob [
+	"The process belongs to the image, and not to a test that starts it: a test ends each process that it started."
+
+	| worker |
+	worker := idle ifEmpty: [ self newWorker ] ifNotEmpty: [ idle removeLast ].
+	running at: aJob put: worker.
+	DefaultExecutionEnvironment beActiveDuring: [
+		[ [ worker work: aJob ] ensure: [ self ended: aJob ] ] forkAt: Processor activePriority named: 'HiGHS job' ]
+]
+
+{ #category : 'jobs' }
+HiGHSWorkerPool >> startNext [
+	"Start the jobs that have room."
+
+	guard critical: [
+		[ waiting isNotEmpty and: [ running size < self class maximum ] ] whileTrue: [ self start: waiting removeFirst ] ]
+]
+
+{ #category : 'jobs' }
+HiGHSWorkerPool >> stopAllWithin: aDuration [
+
+	| deadline |
+	deadline := DateAndTime now + aDuration.
+	self jobs do: [ :each | each stop ].
+	[ self isIdle or: [ DateAndTime now >= deadline ] ] whileFalse: [ (Delay forMilliseconds: 5) wait ]
+]
