@@ -1,15 +1,15 @@
 "
 I check what happens to models, solutions and runs when the image is saved, started again or left. A unit test cannot do that, so I work in steps, each in its own process. scripts/check_restart.sh starts them, on a copy of an image, with a time limit:
 
-	pharo copy.image eval --save ""HiGHSRestartCheck prepare""
-	pharo copy.image eval ""HiGHSRestartCheck verify""
+	pharo copy.image eval ""HiGHSRestartCheck saveAndQuit""
+	pharo copy.image eval ""30 seconds wait. Smalltalk exit: 1""
 
 	pharo copy.image eval ""HiGHSRestartCheck saveAndGoOn""
 	pharo copy.image eval ""30 seconds wait. Smalltalk exit: 1""
 
-	pharo copy.image eval ""HiGHSRestartCheck leaveBy: [ Smalltalk exit: 0 ]""
+	pharo copy.image eval ""HiGHSRestartCheck leaveBy: [ Smalltalk snapshot: false andQuit: true ]""
 
-The first and the third one save the copy. The third one goes on in the fourth process, where the saved image was: at the end of #saveAndGoOn.
+The first and the third one save the copy. The saved image goes on in the next process, where it was: after the save. It ends that process before the 30 seconds are over.
 
 Class-side variables:
 - model: solved before the save
@@ -39,9 +39,9 @@ HiGHSRestartCheck class >> leaveBy: aBlock [
 	self error: 'The process went on'
 ]
 
-{ #category : 'checking' }
+{ #category : 'private' }
 HiGHSRestartCheck class >> prepare [
-	"Solve a model, start runs, and leave them all for the save."
+	"Solve a model, and start runs."
 
 	| x |
 	HiGHSTestCase ensureLibrary.
@@ -51,8 +51,7 @@ HiGHSRestartCheck class >> prepare [
 	model maximize: x.
 	solution := model solve.
 	runs := (1 to: HiGHSWorkerPool maximum + 1) collect: [ :each | self startHardRun ].
-	self wait: [ runs first hasImprovement ].
-	^ 'Ready to be saved and started again'
+	self wait: [ runs first hasImprovement ]
 ]
 
 { #category : 'checking' }
@@ -64,14 +63,24 @@ HiGHSRestartCheck class >> saveAndGoOn [
 	before := Smalltalk session.
 	Smalltalk snapshot: true andQuit: false.
 	Smalltalk session == before ifFalse: [
-			self say: self verify.
-			Smalltalk exit: 0 ].
+			runs do: [ :each | self verifyLost: each ].
+			self verifyAndLeave ].
 	(runs anySatisfy: [ :each | each isFinished ]) ifTrue: [ self error: 'The save ended a run' ].
 	runs do: [ :each | each stop ].
 	runs first result hasSolution ifFalse: [ self error: 'The run lost its best solution' ].
 	runs do: [ :each | each result ].
 	self verifyModel.
 	^ 'The process went on after the save'
+]
+
+{ #category : 'checking' }
+HiGHSRestartCheck class >> saveAndQuit [
+	"Save the image during a run, and quit. The saved image goes on from the same place when it is started. The runs were stopped before the save, so they have an answer."
+
+	self prepare.
+	Smalltalk snapshot: true andQuit: true.
+	(runs allSatisfy: [ :each | each result ending isStop ]) ifFalse: [ self error: 'A run was not stopped before the save' ].
+	self verifyAndLeave
 ]
 
 { #category : 'private' }
@@ -94,36 +103,26 @@ HiGHSRestartCheck class >> startHardRun [
 		  yourself
 ]
 
-{ #category : 'checking' }
-HiGHSRestartCheck class >> verify [
-	"The old runs have an end. What was read is still there, and the models can be solved again."
+{ #category : 'private' }
+HiGHSRestartCheck class >> verifyAndLeave [
+	"What was read is still there, and the models can be solved again."
 
-	runs do: [ :each | self verifyEnded: each ].
 	self verifyModel.
 	self verifyNewRun.
 	model := solution := runs := nil.
 	3 timesRepeat: [ Smalltalk garbageCollect ].
-	^ 'The restart check passed'
+	self say: 'The restart check passed'.
+	Smalltalk exit: 0
 ]
 
 { #category : 'private' }
-HiGHSRestartCheck class >> verifyEnded: aRun [
-	"Some versions of Pharo quit when they save. A run is then stopped before the save, and has an answer. Otherwise it was lost."
+HiGHSRestartCheck class >> verifyLost: aRun [
+	"The run says that it was lost, and what to do."
 
-	| result |
-	result := [ aRun result ]
-		          on: HiGHSSolveError
-		          do: [ :error |
-				          self verifyLost: error.
-				          ^ self ].
-	result ending isStop ifFalse: [ self error: ('A run ended in another way: {1}' format: { result explanation }) ]
-]
-
-{ #category : 'private' }
-HiGHSRestartCheck class >> verifyLost: anError [
-
-	(anError messageText includesSubstring: 'solve the model again') ifFalse: [
-		self error: ('It does not say what to do: {1}' format: { anError messageText }) ]
+	[ aRun result ]
+		on: HiGHSSolveError
+		do: [ :error | (error messageText includesSubstring: 'solve the model again') ifTrue: [ ^ self ] ].
+	self error: 'A run does not say that it was lost'
 ]
 
 { #category : 'private' }

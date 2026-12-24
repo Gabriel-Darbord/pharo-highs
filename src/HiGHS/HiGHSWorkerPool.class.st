@@ -67,9 +67,8 @@ HiGHSWorkerPool class >> maximum: anInteger [
 
 { #category : 'system startup' }
 HiGHSWorkerPool class >> shutDown: isQuitting [
-	"A thread that works while the process ends could crash it. So stop all jobs before the image quits, and wait a little."
 
-	isQuitting ifTrue: [ current ifNotNil: [ :pool | pool stopAllWithin: 10 seconds ] ]
+	isQuitting ifTrue: [ self stopAll ]
 ]
 
 { #category : 'system startup' }
@@ -81,6 +80,13 @@ HiGHSWorkerPool class >> startUp: isResuming [
 	old := current.
 	current := nil.
 	old ifNotNil: [ old jobs do: [ :each | each beLost ] ]
+]
+
+{ #category : 'jobs' }
+HiGHSWorkerPool class >> stopAll [
+	"Stop all runs, and wait for their end, at most ten seconds. The image does it when it quits. Do it yourself before `Smalltalk exit:`, which ends the process without a word to anyone: a thread that works while the process ends can crash it."
+
+	current ifNotNil: [ :pool | pool stopAllWithin: 10 seconds ]
 ]
 
 { #category : 'jobs' }

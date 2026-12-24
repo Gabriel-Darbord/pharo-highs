@@ -1,8 +1,8 @@
 #!/bin/sh
 # Saves an image while HiGHS works, and starts it again. Checks that the runs
-# say that they were lost, that a solution is still there, that a model is
-# solved again, and that a run goes on when the image only saves itself. Then
-# leaves an image during a run.
+# were stopped when the image quits, that they go on when it only saves itself
+# and then say in the saved image that they were lost, that a solution is still
+# there, and that a model is solved again. Then leaves an image during a run.
 #
 #     scripts/check_restart.sh <vm> <image>
 #
@@ -39,18 +39,18 @@ trap 'rm -f "$copy.image" "$copy.changes"' EXIT
 
 echo "== Save and quit during a run, then start again"
 fresh
-pharo eval --save "HiGHSRestartCheck prepare"
-pharo eval "HiGHSRestartCheck verify"
+pharo eval "HiGHSRestartCheck saveAndQuit"
+# The saved image goes on by itself, and ends before this does.
+pharo eval "30 seconds wait. Smalltalk exit: 1"
 
 echo "== Save during a run and go on, then start the saved image"
 fresh
 pharo eval "HiGHSRestartCheck saveAndGoOn"
-# The saved image goes on by itself, and ends before this does.
 pharo eval "30 seconds wait. Smalltalk exit: 1"
 
 echo "== Leave during a run"
 fresh
 pharo eval "HiGHSRestartCheck leaveBy: [ Smalltalk snapshot: false andQuit: true ]"
-pharo eval "HiGHSRestartCheck leaveBy: [ Smalltalk exit: 0 ]"
+pharo eval "HiGHSRestartCheck leaveBy: [ HiGHSWorkerPool stopAll. Smalltalk exit: 0 ]"
 
 echo "The save, the restart and the end are as they must be."

@@ -98,7 +98,11 @@ library, makes HiGHS wait too as soon as it calls back.
 ## When the image is saved
 
 - *Save and go on*: the runs go on.
-- *Quit*: all runs are stopped first. This takes at most ten seconds.
+- *Quit*, with or without a save: all runs are stopped first. This takes at most ten seconds.
+- `Smalltalk exit: 0` and `Smalltalk exitSuccess` end the process at once, and tell no one.
+  So does the command `eval --save` in Pharo 14 and 15. If HiGHS works at that moment, the process
+  can crash while it ends. In a script, wait for the `result` of each run, or send
+  `HiGHSWorkerPool stopAll` first.
 - *Start the saved image again*: a run that went on during the save is lost, because its
   thread is gone. Its `result` signals a `HiGHSSolveError` that says to solve the
   model again.
