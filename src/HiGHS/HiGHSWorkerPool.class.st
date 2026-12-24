@@ -5,12 +5,15 @@ Example:
 
 	HiGHSWorkerPool current size ""0""
 
+A job gives its worker back as soon as HiGHS is done with it, and before it waits for the blocks of the user. So such a block can solve a model of its own.
+
 My workers belong to one process of the operating system. When the image is started again, the jobs that it was saved with are lost: they say so, and a new pool begins. Before the image quits, all jobs are stopped. Saving the image does not stop them.
 
 Instance variables:
 - guard: held while my lists change
 - waiting: the jobs that did not start, the oldest first
 - running: a dictionary from each job that runs to its worker
+- ending: the jobs that need no worker any more, and wait for the blocks of the user
 - idle: the workers without a job
 - lost: the workers whose job was cut off, which may still use memory
 - count: how many workers I made
@@ -28,7 +31,8 @@ Class {
 		'running',
 		'idle',
 		'lost',
-		'count'
+		'count',
+		'ending'
 	],
 	#classInstVars : [
 		'current',
@@ -98,16 +102,21 @@ HiGHSWorkerPool >> add: aJob [
 
 { #category : 'private' }
 HiGHSWorkerPool >> ended: aJob [
-	"A job that was cut off leaves its thread at work, so its worker takes no other one, and nothing of it is freed."
+	"A job that was cut off leaves its thread at work, so its worker takes no other one, and nothing of it is freed.
+	The next job starts before this one is finished: this one can wait for a block that needs the next."
 
 	guard critical: [
 			| worker |
 			worker := running removeKey: aJob.
 			(aJob wasCutOff
 				 ifTrue: [ lost ]
-				 ifFalse: [ idle ]) addLast: worker ].
-	aJob finish.
-	self startNext
+				 ifFalse: [ idle ]) addLast: worker.
+			ending addLast: aJob ].
+	self startNext.
+	aJob
+		endReports;
+		finish.
+	guard critical: [ ending remove: aJob ]
 ]
 
 { #category : 'initialization' }
@@ -117,6 +126,7 @@ HiGHSWorkerPool >> initialize [
 	guard := Mutex new.
 	waiting := OrderedCollection new.
 	running := IdentityDictionary new.
+	ending := OrderedCollection new.
 	idle := OrderedCollection new.
 	lost := OrderedCollection new.
 	count := 0
@@ -124,9 +134,9 @@ HiGHSWorkerPool >> initialize [
 
 { #category : 'testing' }
 HiGHSWorkerPool >> isIdle [
-	"Whether no job runs or waits."
+	"Whether no job runs, waits or ends."
 
-	^ guard critical: [ running isEmpty and: [ waiting isEmpty ] ]
+	^ guard critical: [ running isEmpty and: [ waiting isEmpty and: [ ending isEmpty ] ] ]
 ]
 
 { #category : 'accessing' }
@@ -177,9 +187,11 @@ HiGHSWorkerPool >> startNext [
 
 { #category : 'jobs' }
 HiGHSWorkerPool >> stopAllWithin: aDuration [
+	"A block of a run that ends can still start a new run, so look again for those to stop."
 
 	| deadline |
 	deadline := DateAndTime now + aDuration.
-	self jobs do: [ :each | each stop ].
-	[ self isIdle or: [ DateAndTime now >= deadline ] ] whileFalse: [ (Delay forMilliseconds: 5) wait ]
+	[
+		self jobs reject: [ :each | each isStopRequested ] thenDo: [ :each | each stop ].
+		self isIdle or: [ DateAndTime now >= deadline ] ] whileFalse: [ (Delay forMilliseconds: 5) wait ]
 ]

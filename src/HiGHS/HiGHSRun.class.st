@@ -77,8 +77,8 @@ HiGHSRun >> callbackTypes [
 	^ progressBlock ifNil: [ #( 0 4 ) ] ifNotNil: [ #( 0 4 5 1 2 11 12 ) ]
 ]
 
-{ #category : 'private - reporting' }
-HiGHSRun >> endReporter [
+{ #category : 'private - working' }
+HiGHSRun >> endReports [
 
 	reporter ifNil: [ ^ self ].
 	events nextPut: nil.
@@ -164,12 +164,6 @@ HiGHSRun >> onProgress: aBlock [
 	"Evaluate the block with a HiGHSProgress from time to time. A small model is solved before there is one."
 
 	progressBlock := aBlock
-]
-
-{ #category : 'private - working' }
-HiGHSRun >> performWith: aWorker [
-
-	[ super performWith: aWorker ] ensure: [ self endReporter ]
 ]
 
 { #category : 'private - working' }

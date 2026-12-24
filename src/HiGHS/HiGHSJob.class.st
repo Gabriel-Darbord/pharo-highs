@@ -88,6 +88,13 @@ HiGHSJob >> endCallbacks [
 ]
 
 { #category : 'private - working' }
+HiGHSJob >> endReports [
+	"HiGHS is done, and another job may already have my worker. Wait here for what the user does with my news, before I am finished."
+
+	
+]
+
+{ #category : 'private - working' }
 HiGHSJob >> fail: anError [
 	"The first error is the one that counts. It makes me stop."
 

@@ -67,7 +67,8 @@ run result
 - `onLog:` gets the text that HiGHS writes.
 
 The blocks run one after the other in a process of their own. They do not slow HiGHS down,
-but `result` waits for the last one. To change a window from a block, use `defer:`. An
+but `result` waits for the last one. A block can solve another model. When as many models as
+allowed are being solved, it waits until HiGHS is done with one of them. To change a window from a block, use `defer:`. An
 error in a block stops the run, and `result` signals it.
 
 A small model is often solved before there is any news.

@@ -34,11 +34,9 @@ HiGHSRunTest >> setUp [
 { #category : 'running' }
 HiGHSRunTest >> tearDown [
 
-	HiGHSWorkerPool current jobs do: [ :each |
-			each
-				stop;
-				wait ].
-	HiGHSWorkerPool maximum: 2.
+	HiGHSWorkerPool
+		stopAll;
+		maximum: 2.
 	super tearDown
 ]
 
@@ -58,6 +56,26 @@ HiGHSRunTest >> testBlockCannotWaitForItsRun [
 	run := model newRun.
 	run onImprovement: [ :each | run result ].
 	self should: [ run solve ] raise: HiGHSModelBusyError saying: 'A block of a run cannot wait for the end of the run'
+]
+
+{ #category : 'tests' }
+HiGHSRunTest >> testBlockSolvesWhenThePoolIsFull [
+	"The run must give its place back before it waits for its blocks: otherwise the block waits for the place, and the run for the block."
+
+	| goals run |
+	HiGHSWorkerPool maximum: 1.
+	goals := OrderedCollection new.
+	model options timeLimit: 0.5.
+	run := model newRun.
+	run onImprovement: [ :each |
+			| other |
+			other := HiGHSModel new.
+			other maximize: (other variable: 'x' from: 0 to: 3).
+			goals add: other solve goal ].
+	run start.
+	self waitFor: [ run isFinished ].
+	self assert: run result hasSolution.
+	self assert: goals asSet asArray equals: #( 3.0 )
 ]
 
 { #category : 'tests' }
@@ -204,6 +222,23 @@ HiGHSRunTest >> testRunIsForOnce [
 	run := model solveInBackground.
 	self should: [ run start ] raise: HiGHSModelBusyError saying: 'already started'.
 	self assert: run result identicalTo: run result
+]
+
+{ #category : 'tests' }
+HiGHSRunTest >> testStopAllWaitsForTheBlocks [
+
+	| ended run |
+	ended := false.
+	run := model newRun.
+	run onImprovement: [ :each |
+			ended := false.
+			(Delay forMilliseconds: 50) wait.
+			ended := true ].
+	run start.
+	self waitFor: [ run hasImprovement ].
+	HiGHSWorkerPool stopAll.
+	self assert: run isFinished.
+	self assert: ended
 ]
 
 { #category : 'tests' }
