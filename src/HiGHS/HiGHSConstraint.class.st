@@ -187,7 +187,7 @@ HiGHSConstraint >> printOn: aStream [
 
 { #category : 'accessing' }
 HiGHSConstraint >> relaxedLower [
-	"A constraint is the same while variables may take broken numbers."
+	"A constraint is the same while variables may take fractions."
 
 	^ lower
 ]

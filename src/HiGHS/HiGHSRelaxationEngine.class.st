@@ -1,5 +1,5 @@
 "
-I am a copy of an easier model, which HiGHS uses to look for a conflict. It has no goal, and its variables can take broken numbers. A semicontinuous variable can take all numbers from zero to its upper bound.
+I am a copy of an easier model, which HiGHS uses to look for a conflict. It has no goal, and its variables can take fractions. A semicontinuous variable can take all numbers from zero to its upper bound.
 
 When nothing respects the constraints of this model, nothing respects those of the real one.
 "

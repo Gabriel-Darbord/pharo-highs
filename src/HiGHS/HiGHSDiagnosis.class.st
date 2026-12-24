@@ -3,7 +3,7 @@ I say why a model is impossible, or why there is no simple reason. `HiGHSModel>>
 
 - HiGHSConflict: these few rules contradict each other
 - HiGHSNoConflict: the rules agree, so the model is possible
-- HiGHSNoConflictWithoutWholes: the rules agree while whole-number variables may take broken numbers
+- HiGHSNoConflictWithoutWholes: the rules agree while whole-number variables may take fractions
 - HiGHSUnfinishedDiagnosis: HiGHS was stopped before it knew
 
 Example:
