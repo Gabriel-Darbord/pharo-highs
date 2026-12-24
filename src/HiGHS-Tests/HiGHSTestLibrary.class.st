@@ -24,6 +24,16 @@ HiGHSTestLibrary class >> directories: aCollection [
 	directories := aCollection
 ]
 
+{ #category : 'initialization' }
+HiGHSTestLibrary class >> forgetAll [
+	"Begin like an image that loaded nothing."
+
+	path := nil.
+	directories := nil.
+	current := nil.
+	refused := nil
+]
+
 { #category : 'finding' }
 HiGHSTestLibrary class >> variableName [
 

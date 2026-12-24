@@ -64,5 +64,13 @@ All are kinds of `HiGHSLibraryError`, and all errors of this project are kinds o
 
 An image cannot give back a library that it loaded. To use another one, save the image, start
 it again, and give the path before anything is solved. Do not load a second copy of HiGHS
-into the same image by other means: the two would share their global data, and the image can
-crash.
+into the same image by other means: the image can crash.
+
+This is also true for a library of the wrong version. It tells its version only after it was
+loaded, and then it stays in the image. So after a `HiGHSWrongVersionError`:
+
+1. Download the right one, or give its path. A path that you gave before is still looked at first:
+   send `HiGHSLibrary path: nil` to forget it, or remove the variable `HIGHS_LIBRARY`.
+2. Save the image, and start it again.
+
+Until then, each solve is a `HiGHSLibraryError` that says the same.

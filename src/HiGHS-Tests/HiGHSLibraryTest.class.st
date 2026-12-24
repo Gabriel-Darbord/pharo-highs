@@ -30,9 +30,7 @@ HiGHSLibraryTest >> setUp [
 { #category : 'running' }
 HiGHSLibraryTest >> tearDown [
 
-	HiGHSTestLibrary
-		path: nil;
-		directories: nil.
+	HiGHSTestLibrary withAllSubclassesDo: [ :each | each forgetAll ].
 	directory ensureDeleteAll.
 	super tearDown
 ]
@@ -46,6 +44,16 @@ HiGHSLibraryTest >> testAbsentPathIsAnError [
 		directories: { directory };
 		path: directory / 'absent'.
 	self should: [ HiGHSTestLibrary find ] raise: HiGHSLibraryNotFoundError saying: 'the path given by HiGHSLibrary path:'
+]
+
+{ #category : 'tests' }
+HiGHSLibraryTest >> testAnotherLibraryAfterOneThatWasNotLoaded [
+	"This one needs no new start of the image."
+
+	HiGHSTestLibrary path: (self fileNamed: 'highs.txt' containing: 'Hello' utf8Encoded).
+	self should: [ HiGHSTestLibrary load ] raise: HiGHSWrongTargetError saying: 'HiGHSLibrary path: nil'.
+	HiGHSTestLibrary path: HiGHSLibrary load file.
+	self assert: HiGHSTestLibrary load version equals: '1.16.1'
 ]
 
 { #category : 'tests' }
@@ -68,7 +76,7 @@ HiGHSLibraryTest >> testBrokenLibrary [
 		        ifFalse: [ 64 ].
 	header := HiGHSLibrary load file binaryReadStreamDo: [ :stream | stream next: size ].
 	HiGHSTestLibrary path: (self fileNamed: HiGHSLibrary fileNames first containing: header).
-	self should: [ HiGHSTestLibrary load ] raise: HiGHSLibraryError saying: 'cannot be used: '
+	2 timesRepeat: [ self should: [ HiGHSTestLibrary load ] raise: HiGHSLibraryError saying: 'cannot be used: ' ]
 ]
 
 { #category : 'tests' }
@@ -146,6 +154,18 @@ HiGHSLibraryTest >> testNothingFound [
 	HiGHSTestLibrary directories: { directory }.
 	self should: [ HiGHSTestLibrary load ] raise: HiGHSLibraryNotFoundError saying: directory fullName.
 	self should: [ HiGHSTestLibrary load ] raise: HiGHSLibraryNotFoundError saying: 'HiGHSDownloader new download'
+]
+
+{ #category : 'tests' }
+HiGHSLibraryTest >> testNothingIsLoadedAfterARefusedLibrary [
+	"The refused one stays in the process, and another HiGHS beside it crashes it. Until the image is started again, the search does not even begin."
+
+	HiGHSOldLibrary path: HiGHSLibrary load file.
+	self should: [ HiGHSOldLibrary load ] raise: HiGHSWrongVersionError saying: 'save the image and start it again'.
+	self deny: HiGHSOldLibrary isLoaded.
+	HiGHSOldLibrary path: nil.
+	self should: [ HiGHSOldLibrary load ] raise: HiGHSLibraryError saying: 'This image has loaded ' , HiGHSLibrary load file fullName.
+	self should: [ HiGHSOldLibrary load ] raise: HiGHSLibraryError saying: 'save the image and start it again'
 ]
 
 { #category : 'tests' }
