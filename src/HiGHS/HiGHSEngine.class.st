@@ -11,6 +11,7 @@ Instance variables:
 - functions: the C functions
 - columnCount, rowCount: how many variables and constraints of the model HiGHS knows. They are the first ones
 - goalIsOld: whether HiGHS has another goal than the model
+- goalHasName: whether HiGHS read the model from a file, and with it a name of the goal
 "
 Class {
 	#name : 'HiGHSEngine',
@@ -21,7 +22,8 @@ Class {
 		'functions',
 		'columnCount',
 		'rowCount',
-		'goalIsOld'
+		'goalIsOld',
+		'goalHasName'
 	],
 	#category : 'HiGHS-Native',
 	#package : 'HiGHS',
@@ -215,6 +217,16 @@ HiGHSEngine >> floats: aCollection collect: aBlock [
 	^ buffer bytes
 ]
 
+{ #category : 'private' }
+HiGHSEngine >> forgetNameOfGoal [
+	"In an MPS file the goal is a row like the constraints, and one with the same name would be lost. HiGHS chooses a free name, unless it read one from a file. That one cannot be asked for or changed: only a model that is passed again is without it. Its last solution is lost then."
+
+	goalHasName ifFalse: [ ^ self ].
+	self passModel.
+	goalIsOld ifTrue: [ self passGoal ].
+	goalHasName := false
+]
+
 { #category : 'accessing' }
 HiGHSEngine >> handle [
 
@@ -318,6 +330,7 @@ HiGHSEngine >> passModel [
 HiGHSEngine >> passNamesFor: aFormat [
 	"HiGHS needs names only for a file."
 
+	self forgetNameOfGoal.
 	(aFormat namesFrom: (model variables collect: [ :each | each name ])) withIndexDo: [ :each :index |
 		functions passColName: self address col: index - 1 name: (self class cString: each) ].
 	(aFormat namesFrom: (model constraints collect: [ :each | each name ])) withIndexDo: [ :each :index |
@@ -405,6 +418,7 @@ HiGHSEngine >> readModelFromFileOf: anInteger [
 	columnCount := functions numCols: self address.
 	rowCount := functions numRows: self address.
 	goalIsOld := false.
+	goalHasName := true.
 	self weigh
 ]
 
@@ -463,7 +477,8 @@ HiGHSEngine >> setModel: aModel [
 	self setOption: 'log_to_console' to: false.
 	columnCount := 0.
 	rowCount := 0.
-	goalIsOld := true
+	goalIsOld := true.
+	goalHasName := false
 ]
 
 { #category : 'options' }

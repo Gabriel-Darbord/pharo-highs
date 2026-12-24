@@ -114,6 +114,14 @@ HiGHSFileTest >> testEmptyModel [
 ]
 
 { #category : 'tests' }
+HiGHSFileTest >> testFormatKeepsNamesThatOnlyResembleSections [
+
+	self
+		assert: (HiGHSMPSFormat new namesFrom: #( 'NAMES' 'name' 'rows' 'bound' 'MARKER' ))
+		equals: #( 'NAMES' '_name' 'rows' 'bound' 'MARKER' )
+]
+
+{ #category : 'tests' }
 HiGHSFileTest >> testLongNamesAreCut [
 
 	| copy long |
@@ -214,6 +222,27 @@ HiGHSFileTest >> testNamesThatTheFormatRefuses [
 ]
 
 { #category : 'tests' }
+HiGHSFileTest >> testNewConstraintNamedLikeTheGoalOfAFile [
+	"In an MPS file the goal is a row with a name, like the constraints."
+
+	| read |
+	read := HiGHSModel fromFile: (self
+			         file: 'old.mps'
+			         with:
+			         #( 'NAME old' 'ROWS' ' N cost' ' G r1' 'COLUMNS' '    x r1 1 cost 2' 'RHS' '    RHS r1 5' 'QUADOBJ' '    x x 2'
+			            'ENDATA' )).
+	read solve.
+	read subjectTo: (read variableNamed: 'x') >= 7 named: 'cost'.
+	#( 'new.mps' 'new.lp' ) do: [ :each |
+			| copy |
+			read writeTo: folder / each.
+			copy := HiGHSModel fromFile: folder / each.
+			self assert: (self descriptionOf: copy) equals: (self descriptionOf: read).
+			self assert: copy solve goal isNear: 63 ].
+	self assert: read solve goal isNear: 63
+]
+
+{ #category : 'tests' }
 HiGHSFileTest >> testOldEncoding [
 
 	| file lines |
@@ -281,6 +310,26 @@ HiGHSFileTest >> testReadModelCanBeChanged [
 			(each variableNamed: 'boxes') cost: -1.
 			each subjectTo: (each variableNamed: 'price') + (each variable: 'new' from: 0) <= 3 ].
 	self assert: read solve goal isNear: model solve goal
+]
+
+{ #category : 'tests' }
+HiGHSFileTest >> testSectionsOfMpsAsNames [
+	"HiGHS takes some of these for the beginning of a part of the file, in any case, and then reads another model without an error."
+
+	| words |
+	words := #( 'NAME' 'ObjSense' 'QSECTION' 'QCMATRIX' 'csection' '''MARKER''' 'ROWS' 'COLUMNS' 'RHS' 'RHS_V' 'BOUNDS' 'BOUND'
+	            'RANGES' 'RANGE' 'QUADOBJ' 'QMATRIX' 'SETS' 'SOS' 'ENDATA' 'MAX' 'Obj' ).
+	words do: [ :each |
+			| x y copy |
+			model := HiGHSModel new.
+			x := model variable: each from: 0 to: 9.
+			y := model integer: 'y' from: 0 to: 9.
+			model subjectTo: (x + y between: 4 and: 12) named: each.
+			model minimize: 2 * x + (3 * y) + 1.
+			copy := self copyThrough: 'model.mps'.
+			self assert: (self namesOf: copy variables) last equals: 'y'.
+			self assert: copy goal printString equals: ((HiGHSMPSFormat new namesFrom: { each }) first join: #( '2 ' ' + 3 y + 1' )).
+			self assert: copy solve goal equals: 9.0 ]
 ]
 
 { #category : 'tests' }

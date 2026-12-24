@@ -25,7 +25,8 @@ written is a `HiGHSFileError`. An existing file is overwritten.
 
 A name in a file cannot hold spaces, and an LP file has more rules: no signs of formulas, no
 digit at the beginning, and none of the words of the format. A name that is not allowed
-is changed in the file, and no two become the same. `one table` becomes a name without the
+is changed in the file, and no two become the same. An MPS file has a few forbidden names too, such as
+`NAME` and `OBJSENSE`, which begin a part of the file. `one table` becomes a name without the
 space. The model in the image keeps its own names.
 
 ## What the formats lose
@@ -39,6 +40,9 @@ An LP file:
 The answers stay the same. MPS keeps all of this.
 
 Options, solutions and the last solution of the model are not written.
+
+A model that was read from a file and is written for the first time starts afresh at the next
+solve. All others keep their last solution.
 
 A compressed file (`.gz`) must be unpacked first.
 

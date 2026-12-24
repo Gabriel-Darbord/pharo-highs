@@ -23,7 +23,8 @@ HiGHSMPSFormat >> allows: aCharacter [
 
 { #category : 'testing' }
 HiGHSMPSFormat >> isReserved: aString [
-	"HiGHS gives these names to parts of the file, and takes a variable or a constraint for them."
+	"HiGHS takes the first word of a line for the beginning of a part of the file, whatever its case, when it is one of these five. The others are words that HiGHS writes in a line, and does not tell from a name."
 
-	^ #( 'RHS_V' 'BOUND' 'RANGE' ) includes: aString
+	^ (#( 'NAME' 'OBJSENSE' 'QSECTION' 'QCMATRIX' 'CSECTION' ) includes: aString asUppercase) or: [
+		  #( 'RHS_V' 'BOUND' 'RANGE' '''MARKER''' ) includes: aString ]
 ]
