@@ -60,11 +60,11 @@ HiGHSLibraryTest >> testAnotherVersionIsRefused [
 
 { #category : 'tests' }
 HiGHSLibraryTest >> testBrokenLibrary [
-	"The header is right, and nothing follows it."
+	"The headers are right, also those of Windows, which begin later. Nothing follows them."
 
-	| header |
-	header := HiGHSLibrary load file binaryReadStreamDo: [ :stream | stream next: 64 ].
-	HiGHSTestLibrary path: (self fileNamed: HiGHSLibrary fileNames first containing: header).
+	| headers |
+	headers := HiGHSLibrary load file binaryReadStreamDo: [ :stream | stream next: 1024 ].
+	HiGHSTestLibrary path: (self fileNamed: HiGHSLibrary fileNames first containing: headers).
 	self should: [ HiGHSTestLibrary load ] raise: HiGHSLibraryError saying: 'cannot be used: '
 ]
 

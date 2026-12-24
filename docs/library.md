@@ -24,7 +24,7 @@ cannot load.
 | Linux, with glibc 2.29 or later | arm64 | no |
 | macOS | arm64 | the whole test suite |
 | macOS | x64 | no |
-| Windows | x64 | the download and a first solution, on GitHub Actions |
+| Windows | x64 | the tests without the comparisons, on GitHub Actions |
 | Windows | arm64 | no |
 
 A Linux with musl, such as Alpine, needs a library of its own.

@@ -36,8 +36,8 @@ say which. Always give a time limit when a person waits.
 ## Systems
 
 The library says for which systems it exists, and which of them are tested, in
-[Finding the library](library.md). On Windows, only the download and a first solution are
-run. A path of a file with letters outside ASCII may fail there.
+[Finding the library](library.md). On Windows, the restart of an image, the memory and the
+comparisons with other programs are not run. A path of a file with letters outside ASCII may fail there.
 
 The image goes on while HiGHS works. [Runs](runs.md#how-the-image-goes-on) says when it does
 not.
