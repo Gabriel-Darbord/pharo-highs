@@ -33,17 +33,13 @@ jobs:
 
   # Loads the project, downloads the library for this system, and runs the tests
   # that need no other program.
-  system:
+  macos:
     needs: changes
     if: needs.changes.outputs.pharo == 'true'
-    continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ macos-latest, windows-latest ]
-    name: ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    name: macOS
+    runs-on: macos-latest
     timeout-minutes: 30
+    continue-on-error: true
     env:
       HIGHS_DOWNLOAD: 1
     steps:
@@ -57,3 +53,40 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         timeout-minutes: 20
+
+  # The same without smalltalkCI, which needs a program that the bash of the
+  # Windows runners does not have.
+  windows:
+    needs: changes
+    if: needs.changes.outputs.pharo == 'true'
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    env:
+      HIGHS_DOWNLOAD: 1
+      FILES: https://files.pharo.org/get-files/140
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download Pharo 14
+        working-directory: ${{ runner.temp }}
+        run: |
+          Invoke-WebRequest "$env:FILES/pharoImage-x86_64.zip" -OutFile image.zip
+          Invoke-WebRequest "$env:FILES/pharo-vm-Windows-x86_64-stable.zip" -OutFile vm.zip
+          Expand-Archive image.zip -DestinationPath image
+          Expand-Archive vm.zip -DestinationPath vm
+          Get-ChildItem image/*.image | Rename-Item -NewName Pharo.image
+          Get-ChildItem image/*.changes | Rename-Item -NewName Pharo.changes
+      - name: Load the project
+        working-directory: ${{ runner.temp }}
+        run: |
+          $source = "$env:GITHUB_WORKSPACE/src".Replace('\', '/')
+          ./vm/PharoConsole.exe --headless image/Pharo.image eval --save "Metacello new baseline: 'HiGHS'; repository: 'tonel://$source'; load: 'all'"
+        timeout-minutes: 10
+      - name: Run the tests
+        working-directory: ${{ runner.temp }}
+        run: ./vm/PharoConsole.exe --headless image/Pharo.image test --fail-on-failure HiGHS-Tests
+        timeout-minutes: 15

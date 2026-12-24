@@ -120,7 +120,7 @@ HiGHSWorkerPool >> initialize [
 HiGHSWorkerPool >> isIdle [
 	"Whether no job runs or waits."
 
-	^ self size = 0
+	^ guard critical: [ running isEmpty and: [ waiting isEmpty ] ]
 ]
 
 { #category : 'accessing' }
