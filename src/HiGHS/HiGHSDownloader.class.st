@@ -5,7 +5,7 @@ The archives of the HiGHS releases hold no shared library that Pharo could load.
 
 I refuse an archive whose SHA-256 is not the one written in my code.
 
-Example:
+Once in an image is enough:
 
 	HiGHSDownloader new download
 

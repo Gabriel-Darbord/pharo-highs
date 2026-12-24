@@ -9,7 +9,7 @@ Example:
 	matrix := HiGHSMatrix rows: #( #( 1 2 0 ) #( 0 1 4 ) ).
 	model subjectTo: matrix * x <= #( 10 20 ).
 	model maximize: (HiGHSExpression sumOf: x times: #( 1 1 1 )).
-	model solve goal ""14.5""
+	model solve goal ""15.0""
 
 A large matrix is written row by row, with the columns that are not zero:
 

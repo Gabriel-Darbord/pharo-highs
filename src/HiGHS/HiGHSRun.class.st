@@ -3,14 +3,17 @@ I solve a model once. `HiGHSModel>>solve` makes me and waits for me. Make me you
 
 Example:
 
-	| run |
+	| model x run |
+	model := HiGHSModel new.
+	x := model integer: 'x' from: 0 to: 10.
+	model maximize: x.
 	run := model newRun.
 	run
 		onImprovement: [ :solution | solution goal traceCr ];
 		start.
-	(Delay forSeconds: 5) wait.
+	(Delay forMilliseconds: 100) wait.
 	run stop.
-	run result
+	run result goal ""10.0""
 
 The blocks are evaluated one after the other in a process of their own, while HiGHS goes on. A slow block does not slow HiGHS down, but #result waits for it. When a block fails, I stop, and #result signals the error. To show something in a window, a block must use `defer:`.
 

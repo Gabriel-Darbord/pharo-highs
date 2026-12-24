@@ -3,8 +3,17 @@ I say why HiGHS stopped before the best solution was found and proven.
 
 Example:
 
-	model options timeLimit: 5.
-	model solve ending isTimeLimit
+	| model x y |
+	model := HiGHSModel new.
+	x := model variable: 'x' from: 0.
+	y := model variable: 'y' from: 0.
+	model subjectTo: x + (3 * y) <= 40.
+	model subjectTo: 2 * x + (4 * y) <= 60.
+	model maximize: x + (2 * y).
+	model options
+		at: 'presolve' put: 'off';
+		at: 'simplex_iteration_limit' put: 0.
+	model solve ending text ""'the limit of iterations was reached'""
 
 Instance variables:
 - code: the number that HiGHS gives me

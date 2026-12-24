@@ -5,6 +5,8 @@ HiGHS uses one thread unless told otherwise, so it does not take the whole compu
 
 Example:
 
+	| model |
+	model := HiGHSModel new.
 	model options
 		timeLimit: 30 seconds;
 		relativeGap: 0.01;

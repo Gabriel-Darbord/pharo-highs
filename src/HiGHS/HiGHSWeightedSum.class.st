@@ -3,7 +3,11 @@ I am the sum of expressions, each multiplied by its own number.
 
 Example:
 
-	HiGHSExpression sumOf: { x. y. z } times: #( 3 1 2 )
+	| model x y |
+	model := HiGHSModel new.
+	x := model variable: 'x' from: 0 to: 10.
+	y := model variable: 'y' from: 0 to: 10.
+	HiGHSExpression sumOf: { x. y } times: #( 3 2 ) ""3 x + 2 y""
 
 Instance variables:
 - expressions: the expressions, which are most often variables

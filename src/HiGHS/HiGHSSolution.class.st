@@ -3,13 +3,19 @@ I hold values for the variables that respect all the constraints. My subclasses 
 
 Example:
 
-	| solution |
+	| model chairs tables wood solution |
+	model := HiGHSModel new.
+	chairs := model variable: 'chairs' from: 0.
+	tables := model variable: 'tables' from: 0.
+	wood := model subjectTo: chairs + (3 * tables) <= 40.
+	model subjectTo: 2 * chairs + (4 * tables) <= 60.
+	model maximize: 20 * chairs + (50 * tables).
 	solution := model solve.
-	solution goal.
-	solution at: chairs.
-	solution valueOf: chairs + tables.
-	solution slackOf: wood.
-	solution shadowPriceOf: wood
+	solution goal. ""700.0""
+	solution at: chairs. ""10.0""
+	solution valueOf: chairs + tables. ""20.0""
+	solution slackOf: wood. ""0.0""
+	solution shadowPriceOf: wood ""10.0""
 
 The shadow price of a constraint says how much the goal changes when its right side grows by one. The reduced cost of a variable says the same for the bound at which the variable is. Both hold for a small change, and exist only when all the variables are continuous.
 
@@ -214,4 +220,13 @@ HiGHSSolution >> variables [
 	"Those of the model when it was solved."
 
 	^ point variables
+]
+
+{ #category : 'printing' }
+HiGHSSolution >> writeSummaryOn: aStream [
+
+	super writeSummaryOn: aStream.
+	aStream
+		cr;
+		<< ('No goal can be better than: {1}' format: { (HiGHSFormulaWriter stringOf: bound) })
 ]

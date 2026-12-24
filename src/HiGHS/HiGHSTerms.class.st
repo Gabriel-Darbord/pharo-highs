@@ -5,6 +5,10 @@ I go through the parts with a list of those that are left, and not by recursion,
 
 Example:
 
+	| model x y |
+	model := HiGHSModel new.
+	x := model variable: 'x' from: 0 to: 10.
+	y := model variable: 'y' from: 0 to: 10.
 	(HiGHSTerms of: x + (3 * y) - x + 5) coefficients ""#(0 3)""
 
 Instance variables:

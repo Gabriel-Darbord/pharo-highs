@@ -12,9 +12,13 @@ The first two are kinds of HiGHSSolution, the others of HiGHSNoSolution. Asking 
 
 Example:
 
+	| model x |
+	model := HiGHSModel new.
+	x := model variable: 'x' from: 0.
+	model maximize: x.
 	model solve
-		ifSolution: [ :solution | solution at: chairs ]
-		ifNone: [ :result | result explanation ]
+		ifSolution: [ :solution | solution at: x ]
+		ifNone: [ :result | result explanation ] ""'without limit: the goal can be made as good as one likes'""
 
 Instance variables:
 - model: the model
@@ -223,6 +227,13 @@ HiGHSResult >> slackOf: aConstraint [
 	^ self signalNoSolution
 ]
 
+{ #category : 'printing' }
+HiGHSResult >> summary [
+	"My meaning and the figures of the work, a line for each."
+
+	^ String streamContents: [ :stream | self writeSummaryOn: stream ]
+]
+
 { #category : 'accessing' }
 HiGHSResult >> valueOf: anExpression [
 
@@ -234,4 +245,17 @@ HiGHSResult >> wasStopped [
 	"Whether a limit or somebody stopped HiGHS before it was done."
 
 	^ false
+]
+
+{ #category : 'printing' }
+HiGHSResult >> writeSummaryOn: aStream [
+
+	aStream
+		<< self explanation capitalized;
+		cr;
+		<< ('Time: {1} seconds' format: { (seconds printShowingDecimalPlaces: 3) });
+		cr;
+		<< ('Steps: {1}' format: { iterations });
+		cr;
+		<< ('Parts of the problem looked at: {1}' format: { nodes })
 ]

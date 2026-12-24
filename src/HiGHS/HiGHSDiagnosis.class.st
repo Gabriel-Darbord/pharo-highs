@@ -8,9 +8,13 @@ I say why a model is impossible, or why there is no simple reason. `HiGHSModel>>
 
 Example:
 
+	| model x |
+	model := HiGHSModel new.
+	x := model variable: 'x' from: 0 to: 10.
+	model subjectTo: 2 * x >= 30.
 	model conflict
 		ifConflict: [ :conflict | conflict parts ]
-		ifNone: [ :diagnosis | diagnosis explanation ]
+		ifNone: [ :diagnosis | diagnosis explanation ] ""an Array(c1: 2 x >= 30 x <= 10)""
 
 Instance variables:
 - model: the model

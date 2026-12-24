@@ -5,8 +5,8 @@ HiGHS would replace all names of a model by others when a single one is not allo
 
 Example:
 
-	(HiGHSFileFormat of: 'model.lp' asFileReference) namesFrom: #('oak wood' 'oak_wood' 'end')
-	""#('oak_wood' 'oak_wood_2' '_end')""
+	(HiGHSFileFormat of: 'model.lp' asFileReference) namesFrom: #( 'oak wood' 'oak_wood' 'end' )
+	""#('oak_wood_2' 'oak_wood' '_end')""
 
 My subclasses are the two kinds of files that HiGHS reads and writes.
 "

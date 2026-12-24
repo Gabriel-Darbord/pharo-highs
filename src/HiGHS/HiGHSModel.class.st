@@ -278,6 +278,13 @@ HiGHSModel >> engineFor: aJob [
 	^ engine
 ]
 
+{ #category : 'printing' }
+HiGHSModel >> formulas [
+	"All of me as text that people can read. The end of a large model is left out."
+
+	^ (HiGHSModelWriter on: self) text
+]
+
 { #category : 'goal' }
 HiGHSModel >> goal [
 	"What is to be as small or as large as possible: the terms of a sum."

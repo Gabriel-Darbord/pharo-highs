@@ -8,7 +8,7 @@ I load the binding to HiGHS. My groups:
 - default: Core, Inspector and Examples
 - all: everything
 
-Example:
+To load me:
 
 	Metacello new
 		baseline: 'HiGHS';

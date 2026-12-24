@@ -5,12 +5,13 @@ HiGHS works on a copy that is mine, so the last solution of the model stays.
 
 Example:
 
-	| job |
+	| model x job |
+	model := HiGHSModel new.
+	x := model variable: 'x' from: 0 to: 10.
+	model subjectTo: 2 * x >= 30.
 	job := HiGHSConflictJob on: model.
 	job start.
-	(Delay forSeconds: 5) wait.
-	job stop.
-	job result
+	job result hasConflict ""true""
 
 Instance variables:
 - variablePositions, constraintPositions: the rules that HiGHS found, counted from zero

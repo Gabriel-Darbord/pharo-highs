@@ -3,7 +3,11 @@ I am the sum of any number of expressions, also of none.
 
 Example:
 
-	HiGHSExpression sum: { x. 2 * y. 5 }
+	| model x y |
+	model := HiGHSModel new.
+	x := model variable: 'x' from: 0 to: 10.
+	y := model variable: 'y' from: 0 to: 10.
+	HiGHSExpression sum: { x. 2 * y. 5 } ""x + 2 y + 5""
 
 Instance variables:
 - parts: the expressions

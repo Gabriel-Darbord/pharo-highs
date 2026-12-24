@@ -11,8 +11,11 @@ The first two are the user's choice: when nothing is there, it is an error, and 
 
 Example:
 
-	HiGHSLibrary path: '/opt/highs/highs.dylib'.
 	HiGHSLibrary load version ""'1.16.1'""
+
+To use a library of your own, say so before anything is solved:
+
+	HiGHSLibrary path: '/opt/highs/highs.dylib'
 
 Instance variables:
 - file: the file of the library

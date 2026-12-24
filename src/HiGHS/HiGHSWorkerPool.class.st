@@ -1,10 +1,9 @@
 "
-I give jobs to workers. Only so many jobs run at the same time, so that HiGHS does not take the whole computer: two, when nothing else is said. The others wait for their turn, in the order in which they came.
+I give jobs to workers. Only so many jobs run at the same time, so that HiGHS does not take the whole computer: two, unless `HiGHSWorkerPool maximum:` was sent. The others wait for their turn, in the order in which they came.
 
 Example:
 
-	HiGHSWorkerPool maximum: 4.
-	HiGHSWorkerPool current size ""how many jobs run or wait""
+	HiGHSWorkerPool current size ""0""
 
 My workers belong to one process of the operating system. When the image is started again, the jobs that it was saved with are lost: they say so, and a new pool begins. Before the image quits, all jobs are stopped. Saving the image does not stop them.
 

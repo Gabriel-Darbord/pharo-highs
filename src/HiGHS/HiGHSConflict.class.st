@@ -8,7 +8,7 @@ Example:
 	chairs := model variable: 'chairs' from: 0 to: 10.
 	model subjectTo: 2 * chairs >= 30 named: 'order'.
 	model subjectTo: chairs <= 50 named: 'room'.
-	model conflict parts ""#(order: 2 chairs >= 30 chairs <= 10)""
+	model conflict parts ""an Array(order: 2 chairs >= 30 chairs <= 10)""
 
 Instance variables:
 - parts: an array of HiGHSConflictPart

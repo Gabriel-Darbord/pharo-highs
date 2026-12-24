@@ -3,10 +3,13 @@ I give a value to each variable of a model. I stay as I am when the model change
 
 Example:
 
-	| point |
+	| model chairs point |
+	model := HiGHSModel new.
+	chairs := model integer: 'chairs' from: 0 to: 10.
+	model maximize: chairs.
 	point := model solve point.
 	point at: chairs. ""10""
-	point valueOf: 20 * chairs + 5. ""205""
+	point valueOf: 20 * chairs + 5 ""205""
 
 HiGHS computes with rounded numbers, so a whole-number variable can come back as 2.9999999999. I answer 3 then, and #rawAt: answers the number that HiGHS gave.
 

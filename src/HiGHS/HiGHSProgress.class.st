@@ -3,8 +3,13 @@ I say how far a run is. A HiGHSRun gives me to its progress block.
 
 Example:
 
+	| model x |
+	model := HiGHSModel new.
+	x := model integer: 'x' from: 0 to: 10.
+	model maximize: x.
 	model newRun
 		onProgress: [ :progress | progress gap traceCr ];
+		start;
 		result
 
 Instance variables:

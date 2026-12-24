@@ -3,7 +3,11 @@ I say that an expression stays between two numbers. I am what `<=`, `>=`, `equal
 
 Example:
 
-	model subjectTo: chairs + (3 * tables) <= 40
+	| model chairs tables |
+	model := HiGHSModel new.
+	chairs := model integer: 'chairs' from: 0.
+	tables := model integer: 'tables' from: 0.
+	model subjectTo: chairs + (3 * tables) <= 40 ""c1: chairs + 3 tables <= 40""
 
 Instance variables:
 - expression: the expression

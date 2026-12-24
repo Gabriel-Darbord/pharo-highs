@@ -3,8 +3,7 @@ I read the first bytes of a native library, to know for which system and which p
 
 Example:
 
-	(HiGHSBinaryFormat readFile: '/usr/lib/libhighs.so' asFileReference) targets. ""#('Linux x64')""
-	HiGHSBinaryFormat thisTarget ""'macOS arm64'""
+	(HiGHSBinaryFormat readFile: HiGHSLibrary load file) targets includes: HiGHSBinaryFormat thisTarget ""true""
 
 Instance variables:
 - header: the first bytes of the file

@@ -9,10 +9,9 @@ Example:
 	model := HiGHSModel new.
 	x := model variable: 'x' from: 0.
 	y := model variable: 'y' from: 0.
-	model subjectTo: 2 * x + (3 * y) - 1 <= (x + 10).
 	model subjectTo: (x - y equals: 2).
 	model subjectTo: (x + y between: 1 and: 8).
-	model constraints first ""2 x + 3 y - 1 <= x + 10 becomes x + 3 y <= 11""
+	model subjectTo: 2 * x + (3 * y) - 1 <= (x + 10) ""c3: x + 3 y <= 11""
 
 As everywhere in Pharo, `2 * x + 3 * y` means `(2 * x + 3) * y`: put the second product between parentheses.
 
