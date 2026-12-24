@@ -21,7 +21,7 @@
 
 ## Time
 
-A model with whole numbers can take seconds, or longer than you live, and its size does not
+A model with whole numbers can take seconds or years, and its size does not
 say which. Always give a time limit when a person waits.
 
 ## What this project does not cover

@@ -88,5 +88,12 @@ jobs:
         timeout-minutes: 10
       - name: Run the tests
         working-directory: ${{ runner.temp }}
-        run: ./vm/PharoConsole.exe --headless image/Pharo.image test --fail-on-failure HiGHS-Tests
+        run: ./vm/PharoConsole.exe --headless image/Pharo.image test --fail-on-failure --junit-xml-output HiGHS-Tests
         timeout-minutes: 15
+      # The output of the tests does not name those that failed.
+      - name: Name the tests that failed
+        if: failure()
+        working-directory: ${{ runner.temp }}
+        run: |
+          Get-ChildItem -Recurse -Filter HiGHS-Tests-Test.xml | Select-String -Pattern '<(failure|error)' -Context 1, 12
+          Get-ChildItem -Recurse -Filter PharoDebug.log | Get-Content -Tail 80
