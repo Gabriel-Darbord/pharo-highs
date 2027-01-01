@@ -37,7 +37,7 @@ jobs:
           python3 -I scripts/instances.py "$HIGHS_REFERENCES"
           uv run --locked --script scripts/random_models.py "$HIGHS_REFERENCES"
         timeout-minutes: 15
-      - uses: hpi-swa/setup-smalltalkCI@bd371622e26479466c994aa017a562df71b26957 # 1.6.4
+      - uses: hpi-swa/setup-smalltalkCI@64c789f2cac8fd933a36ec4f2d6c0b4ee1ca6452 # 1.6.6
         with:
           smalltalk-image: ${{ inputs.smalltalk }}
       - name: Run the tests
